@@ -1,0 +1,70 @@
+services:
+  api:
+    image: node:20
+    container_name: molecular_api
+    working_dir: /app
+    env_file: .env
+    environment:
+      PORT: 3000
+    volumes:
+      - .:/app
+    ports:
+      - 3010:3000
+    depends_on:
+      - molecular_mongo
+      - molecular_redis
+      - greeter
+      - products
+    command: sh -c "npm ci && npm run dev:api"
+    stdin_open: true
+    tty: true
+
+  greeter:
+    image: node:20
+    container_name: molecular_greeter
+    working_dir: /app
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - molecular_mongo
+      - molecular_redis
+    command: sh -c "npm ci && npm run dev:greeter"
+    stdin_open: true
+    tty: true
+
+  products:
+    image: node:20
+    container_name: molecular_products
+    working_dir: /app
+    env_file: .env
+    volumes:
+      - .:/app
+    depends_on:
+      - molecular_mongo
+      - molecular_redis
+    command: sh -c "npm ci && npm run dev:products"
+    stdin_open: true
+    tty: true
+
+  molecular_mongo:
+    image: mongo:7
+    container_name: molecular_mongo
+    env_file: .env
+    volumes:
+      - molecular_mongo_data:/data/db
+    ports:
+      - 27018:27017
+
+  molecular_redis:
+    image: redis:8
+    container_name: molecular_redis
+    env_file: .env
+    volumes:
+      - molecular_redis_data:/data
+    ports:
+      - 6380:6379
+
+volumes:
+  molecular_mongo_data:
+  molecular_redis_data:
